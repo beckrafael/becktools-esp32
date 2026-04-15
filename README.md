@@ -231,6 +231,29 @@ Após gravar o firmware com as credenciais configuradas, use o aplicativo **Sinr
 
 - Confirme que a senha em `src/ota_mdns.cpp` (`OTA_PASSWORD`) e no `platformio.ini` (`--auth=`) são idênticas.
 
+### OTA falha no meio ou ao final do upload
+
+A **instabilidade de rede tem grande impacto no deploy via OTA**. O firmware é transferido por completo, mas o ESP32 precisa validar o pacote (verificação MD5) e reiniciar aplicando a nova imagem — qualquer interrupção nessa etapa causa falha.
+
+Causas comuns e soluções:
+
+- **Sinal Wi-Fi fraco** — aproxime o ESP32 do roteador durante o deploy OTA.
+- **Interferências ou congestionamento no canal Wi-Fi** — evite uploads em horários de alto tráfego na rede.
+- **DHCP / ARP instável** — reserve um IP fixo para o ESP32 no roteador e use o IP diretamente no `upload_port` em vez de `becktools-esp32.local`.
+- **mDNS intermitente no Windows** — se `becktools-esp32.local` não resolver de forma confiável, substitua pelo IP fixo no `platformio.ini`:
+
+  ```ini
+  upload_port = 192.168.x.x   ; IP fixo do ESP32
+  ```
+
+- **Timeout do PlatformIO** — se o upload chega a 100% mas o ESP32 demora a reiniciar, adicione a flag de timeout estendido:
+
+  ```ini
+  upload_flags = --auth=esp32ota --timeout=60
+  ```
+
+> **Dica:** ao menor sinal de falha recorrente via OTA, volte ao upload por USB serial para garantir a gravação do firmware.
+
 ### Motor vibra mas não gira / aquece demais
 
 - Verifique a ordem das bobinas (A1/A2 e B1/B2) — inverter um par inverte o sentido.

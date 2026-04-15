@@ -85,4 +85,6 @@ void loop()
         Serial.println("Restarting after provisioning feedback...");
         ESP.restart();
     }
+
+    delay(1);
 }
